@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: chess
+      POSTGRES_PASSWORD: chess123
+      POSTGRES_DB: chess_tournament
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql
+
+  app:
+    build: .
+    ports:
+      - '5173:3000'
+    environment:
+      - DATABASE_URL=postgresql://chess:chess123@db:5432/chess_tournament
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
